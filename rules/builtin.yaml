@@ -1,0 +1,76 @@
+# RuleSeeker built-in ruleset.
+# Each rule: id, pattern (regex), severity, message, fix.
+# Severity must be one of: Critical, High, Medium, Low.
+rules:
+  - id: RS-001
+    pattern: 'sk_(live|test)_[0-9a-zA-Z]{16,}'
+    severity: Critical
+    message: "Stripe secret key exposed in code."
+    fix: "Revoke the key in the Stripe dashboard and move it to a secrets manager or environment variable."
+    category: secrets
+  - id: RS-002
+    pattern: 'AKIA[0-9A-Z]{16}'
+    severity: Critical
+    message: "AWS access key ID exposed in code."
+    fix: "Deactivate the key in AWS IAM and move it to a secrets manager or environment variable."
+    category: secrets
+  - id: RS-003
+    pattern: '(?i)aws_secret_access_key\s*[:=]\s*[''"][0-9a-zA-Z/+]{40}[''"]'
+    severity: High
+    message: "AWS secret access key assigned in code."
+    fix: "Deactivate the key in AWS IAM and load it from a secrets manager or environment variable."
+    category: secrets
+  - id: RS-004
+    pattern: '(?i)(api[_-]?key|api[_-]?token|access[_-]?token)\s*[:=]\s*[''"][^''"]{8,}[''"]'
+    severity: High
+    message: "Generic API key or token hardcoded in code."
+    fix: "Move the key to a secrets manager or environment variable."
+    category: secrets
+  - id: RS-005
+    pattern: '(?i)(password|passwd|pwd)\s*[:=]\s*[''"][^''"]{4,}[''"]'
+    severity: High
+    message: "Hardcoded password in code."
+    fix: "Remove the password and load it from a secrets manager or environment variable."
+    category: secrets
+  - id: RS-006
+    pattern: 'hashlib\.md5\s*\('
+    severity: Medium
+    message: "MD5 used — unsuitable for password hashing."
+    fix: "Use bcrypt, scrypt or Argon2 for passwords; SHA-256 or better for checksums."
+    category: crypto
+  - id: RS-007
+    pattern: 'hashlib\.sha1\s*\('
+    severity: Medium
+    message: "SHA-1 used — unsuitable for password hashing."
+    fix: "Use bcrypt, scrypt or Argon2 for passwords; SHA-256 or better for checksums."
+    category: crypto
+  - id: RS-008
+    pattern: '(?i)\bDES\b'
+    severity: High
+    message: "DES encryption is broken and must not be used."
+    fix: "Use AES-256-GCM instead."
+    category: crypto
+  - id: RS-009
+    pattern: '(?i)(DEBUG\s*=\s*True|debug\s*=\s*True|debug\s*:\s*true)'
+    severity: Medium
+    message: "Debug mode enabled — may leak stack traces and internals."
+    fix: "Set debug off in production configuration."
+    category: config
+  - id: RS-010
+    pattern: '(?i)(secret|private[_-]?key)\s*[:=]\s*[''"][^''"]{8,}[''"]'
+    severity: High
+    message: "Hardcoded secret or private key value in code."
+    fix: "Move the value to a secrets manager or environment variable."
+    category: secrets
+  - id: RS-011
+    pattern: '(?i)Authorization[''"]?\s*[:=]\s*[''"]Bearer\s+[A-Za-z0-9._-]{10,}'
+    severity: High
+    message: "Hardcoded bearer token in code."
+    fix: "Obtain tokens at runtime (login flow or secrets manager) instead of hardcoding them."
+    category: secrets
+  - id: RS-012
+    pattern: '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
+    severity: Critical
+    message: "Private key block committed in code."
+    fix: "Remove the key, rotate it, and store keys outside the repository."
+    category: secrets
